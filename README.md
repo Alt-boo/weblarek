@@ -276,3 +276,167 @@ type BuyerErrors = Partial<Record<keyof IBuyer, string>>;
 4. Позже презентер будет вызывать `AppApi.createOrder()` при оформлении заказа, передавая данные из моделей `Basket` и `Buyer`.
 
 Такое разделение соответствует принципу единственной ответственности: `Api` отвечает за HTTP-транспорт, `AppApi` — за конкретные эндпоинты, модели — за данные, а `main.ts` (в будущем — презентер) — за связывание слоёв.
+
+## Слой представления (View)
+
+Все классы лежат в `src/components/views/`. Они наследуются от `Component<T>`, ничего не хранят в полях (кроме ссылок на DOM-элементы), не содержат геттеров и логики. Все DOM-элементы ищутся в конструкторе, все слушатели вешаются один раз в конструкторе. Данные приходят через `render(data)` и записываются в DOM сеттерами. `render()` без аргументов возвращает разметку.
+
+О действиях пользователя представление сообщает двумя способами:
+
+- через брокер событий `IEvents`, полученный в конструкторе (`Modal`, `Header`, `BasketView`, `Form` и наследники, `OrderSuccess`);
+- через обработчик `actions.onClick`, полученный в конструкторе (карточки). Обработчик создаётся там, где известен товар, и внутри себя генерирует событие через брокер.
+
+### Modal
+
+Модальное окно. Не имеет наследников, контент в него передаётся как готовый `HTMLElement`.
+
+- Конструктор: `(container: HTMLElement, events: IEvents)`, где контейнер это `#modal-container`.
+- Поля: `closeButton`, `contentElement`.
+- Сеттер `content: HTMLElement` заменяет содержимое окна.
+- Методы: `open()` добавляет `modal_active`, `close()` убирает его.
+- События: `modal:close` (клик по крестику или по подложке).
+
+### Header
+
+Шапка с кнопкой корзины. Конструктор: `(container, events)`.
+
+- Поля: `counterElement`, `basketButton`.
+- Сеттер `counter: number` задаёт счётчик на иконке корзины.
+- События: `basket:open`.
+
+### Gallery
+
+Каталог на главной странице. Конструктор: `(container)`. Сеттер `catalog: HTMLElement[]` заменяет карточки в каталоге.
+
+### Card<T> (абстрактный родитель карточек)
+
+Общий функционал: заголовок и цена.
+
+- Конструктор: `(container)`.
+- Поля: `titleElement`, `priceElement`.
+- Сеттеры: `title: string`, `price: number | null` (для `null` выводится «Бесценно»).
+- Метод `setCategory(element, value)` ставит текст категории и модификатор из `categoryMap`.
+- Интерфейс `ICardActions { onClick?: () => void }`.
+
+### CardCatalog (extends Card)
+
+Карточка в каталоге (`#card-catalog`). Конструктор: `(container, actions?)`.
+
+- Поля: `categoryElement`, `imageElement`.
+- Сеттеры: `category`, `image`.
+- Клик по карточке вызывает `actions.onClick`.
+
+### CardPreview (extends Card)
+
+Карточка в модальном окне (`#card-preview`). Конструктор: `(container, actions?)`.
+
+- Поля: `categoryElement`, `imageElement`, `textElement`, `buttonElement`.
+- Сеттеры: `category`, `image`, `text`, `buttonText`, `buttonDisabled`.
+- Клик по кнопке вызывает `actions.onClick`.
+
+### CardBasket (extends Card)
+
+Строка товара в корзине (`#card-basket`). Конструктор: `(container, actions?)`.
+
+- Поля: `indexElement`, `deleteButton`.
+- Сеттер: `index: number`.
+- Клик по кнопке удаления вызывает `actions.onClick`.
+
+### BasketView
+
+Корзина (`#basket`). Конструктор: `(container, events)`.
+
+- Поля: `listElement`, `priceElement`, `orderButton`.
+- Сеттеры: `items: HTMLElement[]`, `total: number`, `orderDisabled: boolean`. Надпись «Корзина пуста» выводится стилями, когда список пуст.
+- События: `basket:order`.
+
+### Form<T> (абстрактный родитель форм)
+
+Общий функционал: кнопка отправки, блок ошибок, слушатели `input` и `submit`.
+
+- Конструктор: `(form: HTMLFormElement, events)`.
+- Поля: `submitButton`, `errorsElement`.
+- Сеттеры: `valid: boolean` (блокирует кнопку), `errors: string`.
+- События (имя берётся из атрибута `name` формы): `<name>:change` с `{ field, value }`, `<name>:submit`.
+
+### OrderForm (extends Form)
+
+Форма «способ оплаты и адрес» (`#order`).
+
+- Поля: `paymentButtons`, `addressInput`.
+- Сеттеры: `payment` (ставит `button_alt-active` на выбранную кнопку), `address`.
+- Клик по кнопке оплаты: `order:change` с `{ field: 'payment', value }`.
+
+### ContactsForm (extends Form)
+
+Форма «email и телефон» (`#contacts`).
+
+- Поля: `emailInput`, `phoneInput`.
+- Сеттеры: `email`, `phone`.
+
+### OrderSuccess
+
+Сообщение об успешном заказе (`#success`). Конструктор: `(container, events)`.
+
+- Поля: `descriptionElement`, `closeButton`.
+- Сеттер: `total: number`.
+- События: `success:close`.
+
+---
+
+## События приложения
+
+Формат имени: `сущность:действие`.
+
+### События моделей
+
+| Событие           | Кто генерирует                          | Описание                          |
+| ----------------- | --------------------------------------- | --------------------------------- |
+| `catalog:changed` | `Products.setItems`                     | Изменился массив товаров каталога |
+| `preview:changed` | `Products.setPreview`                   | Изменился товар для просмотра     |
+| `basket:changed`  | `Basket.addItem`, `removeItem`, `clear` | Изменилось содержимое корзины     |
+| `buyer:changed`   | `Buyer.setData`, `clear`                | Изменились данные покупателя      |
+
+### События представлений
+
+| Событие           | Данные             | Кто генерирует           | Описание                                             |
+| ----------------- | ------------------ | ------------------------ | ---------------------------------------------------- |
+| `card:select`     | `{ id }`           | обработчик `CardCatalog` | Выбрана карточка для просмотра                       |
+| `product:add`     | `{ id }`           | обработчик `CardPreview` | Нажата кнопка «Купить»                               |
+| `product:remove`  | `{ id }`           | обработчик `CardPreview` | Нажата кнопка «Удалить из корзины» в карточке товара |
+| `basket:remove`   | `{ id }`           | обработчик `CardBasket`  | Нажата кнопка удаления в корзине                     |
+| `basket:open`     | нет                | `Header`                 | Нажата иконка корзины                                |
+| `basket:order`    | нет                | `BasketView`             | Нажата кнопка «Оформить»                             |
+| `order:change`    | `{ field, value }` | `OrderForm`              | Изменились данные первой формы                       |
+| `order:submit`    | нет                | `OrderForm`              | Нажата кнопка «Далее»                                |
+| `contacts:change` | `{ field, value }` | `ContactsForm`           | Изменились данные второй формы                       |
+| `contacts:submit` | нет                | `ContactsForm`           | Нажата кнопка «Оплатить»                             |
+| `success:close`   | нет                | `OrderSuccess`           | Нажата кнопка «За новыми покупками!»                 |
+| `modal:close`     | нет                | `Modal`                  | Клик по крестику или вне окна                        |
+
+---
+
+## Презентер
+
+Презентер реализован в `src/main.ts` без отдельного класса. Страница одна, и презентер состоит из обработчиков событий. Нарушений MVP нет:
+
+- модели и представления ничего не знают друг о друге и общаются только через `EventEmitter`;
+- презентер получает данные методами моделей, готовит их (собирает массивы карточек, считает ошибки, формирует тексты кнопок) и передаёт в `render()` представлений;
+- представления перерисовываются только в ответ на события моделей или при открытии модального окна;
+- презентер сам события не генерирует. Единственное исключение: обработчики `onClick`, которые презентер передаёт карточкам. Они вызываются представлением, и представление только сообщает о клике через брокер.
+
+Обработка событий:
+
+- `catalog:changed`: собирает карточки `CardCatalog` и рендерит `Gallery`.
+- `card:select`: сохраняет товар в `Products.setPreview`.
+- `preview:changed`: собирает `CardPreview`, выбирает текст кнопки («Купить», «Удалить из корзины», «Недоступно»), показывает окно.
+- `product:add`: добавляет товар в корзину, если его там нет, и закрывает окно. `product:remove` удаляет товар и закрывает окно.
+- `basket:remove`: удаляет товар из корзины.
+- `basket:changed`: обновляет счётчик в шапке и содержимое корзины.
+- `basket:open`: рендерит корзину в окне и открывает его.
+- `basket:order`: показывает первую форму.
+- `order:change`, `contacts:change`: пишут данные в `Buyer`.
+- `buyer:changed`: валидирует данные и обновляет обе формы.
+- `order:submit`: показывает вторую форму.
+- `contacts:submit`: отправляет заказ, показывает успех, очищает корзину и покупателя.
+- `success:close`, `modal:close`: закрывают окно.

@@ -1,4 +1,5 @@
 import { IBuyer, BuyerErrors } from '../../types';
+import { IEvents } from '../base/Events';
 
 /**
  * Модель покупателя.
@@ -12,9 +13,12 @@ export class Buyer {
         address: ''
     };
 
+    constructor(private events: IEvents) {}
+
     /** Сохранить произвольные данные покупателя (частичное обновление) */
     setData(data: Partial<IBuyer>): void {
         this.data = { ...this.data, ...data };
+        this.events.emit('buyer:changed', this.getData());
     }
 
     /** Получить все данные покупателя */
@@ -30,6 +34,7 @@ export class Buyer {
             phone: '',
             address: ''
         };
+        this.events.emit('buyer:changed', this.getData());
     }
 
     /**

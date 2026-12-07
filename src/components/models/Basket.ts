@@ -1,4 +1,5 @@
 import { IProduct } from '../../types';
+import { IEvents } from '../base/Events';
 
 /**
  * Модель корзины.
@@ -6,6 +7,8 @@ import { IProduct } from '../../types';
  */
 export class Basket {
     private items: IProduct[] = [];
+
+    constructor(private events: IEvents) {}
 
     /** Получить массив товаров в корзине */
     getItems(): IProduct[] {
@@ -15,16 +18,19 @@ export class Basket {
     /** Добавить товар в корзину */
     addItem(item: IProduct): void {
         this.items.push(item);
+        this.events.emit('basket:changed', { items: this.items });
     }
 
     /** Удалить товар из корзины */
     removeItem(item: IProduct): void {
         this.items = this.items.filter(product => product.id !== item.id);
+        this.events.emit('basket:changed', { items: this.items });
     }
 
     /** Очистить корзину */
     clear(): void {
         this.items = [];
+        this.events.emit('basket:changed', { items: this.items });
     }
 
     /** Получить суммарную стоимость товаров в корзине */
