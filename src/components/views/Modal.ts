@@ -1,5 +1,4 @@
 import { Component } from '../base/Component';
-import { IEvents } from '../base/Events';
 import { ensureElement } from '../../utils/utils';
 
 interface IModalData {
@@ -11,7 +10,7 @@ export class Modal extends Component<IModalData> {
     protected closeButton: HTMLButtonElement;
     protected contentElement: HTMLElement;
 
-    constructor(container: HTMLElement, protected events: IEvents) {
+    constructor(container: HTMLElement) {
         super(container);
 
         // Ищем элементы один раз в конструкторе
@@ -19,14 +18,12 @@ export class Modal extends Component<IModalData> {
         this.contentElement = ensureElement<HTMLElement>('.modal__content', container);
 
         // Клик по крестику
-        this.closeButton.addEventListener('click', () => {
-            this.events.emit('modal:close');
-        });
+        this.closeButton.addEventListener('click', () => this.close());
 
         // Клик по подложке (вне окна)
         container.addEventListener('click', (event: MouseEvent) => {
             if (event.target === container) {
-                this.events.emit('modal:close');
+                this.close();
             }
         });
     }

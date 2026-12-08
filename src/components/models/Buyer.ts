@@ -18,7 +18,7 @@ export class Buyer {
     /** Сохранить произвольные данные покупателя (частичное обновление) */
     setData(data: Partial<IBuyer>): void {
         this.data = { ...this.data, ...data };
-        this.events.emit('buyer:changed', this.getData());
+        this.events.emit('buyer:changed');
     }
 
     /** Получить все данные покупателя */
@@ -34,7 +34,7 @@ export class Buyer {
             phone: '',
             address: ''
         };
-        this.events.emit('buyer:changed', this.getData());
+        this.events.emit('buyer:changed');
     }
 
     /**

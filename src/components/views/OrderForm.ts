@@ -1,12 +1,9 @@
 import { Form } from './Form';
 import { IEvents } from '../base/Events';
-import { TPayment } from '../../types';
+import { IBuyer, TPayment } from '../../types';
 import { ensureElement, ensureAllElements } from '../../utils/utils';
 
-interface IOrderFormData {
-    payment: TPayment | '';
-    address: string;
-}
+export type IOrderFormData = Pick<IBuyer, 'payment' | 'address'>;
 
 /** Форма первого шага: способ оплаты и адрес. */
 export class OrderForm extends Form<IOrderFormData> {
@@ -38,8 +35,6 @@ export class OrderForm extends Form<IOrderFormData> {
     }
 
     set address(value: string) {
-        if (this.addressInput.value !== value) {
-            this.addressInput.value = value;
-        }
-    }
+    this.addressInput.value = value;
+}
 }

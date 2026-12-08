@@ -1,9 +1,8 @@
 import { Card, ICardActions } from './Card';
 import { ensureElement } from '../../utils/utils';
+import { IProduct } from '../../types';
 
-interface ICardBasketData {
-    title: string;
-    price: number | null;
+interface ICardBasketData extends Pick<IProduct, 'title' | 'price'> {
     index: number;
 }
 

@@ -1,11 +1,9 @@
 import { Form } from './Form';
 import { IEvents } from '../base/Events';
+import { IBuyer } from '../../types';
 import { ensureElement } from '../../utils/utils';
 
-interface IContactsFormData {
-    email: string;
-    phone: string;
-}
+export type IContactsFormData = Pick<IBuyer, 'email' | 'phone'>;
 
 /** Форма второго шага: email и телефон. */
 export class ContactsForm extends Form<IContactsFormData> {
@@ -20,14 +18,10 @@ export class ContactsForm extends Form<IContactsFormData> {
     }
 
     set email(value: string) {
-        if (this.emailInput.value !== value) {
-            this.emailInput.value = value;
-        }
-    }
+    this.emailInput.value = value;
+}
 
-    set phone(value: string) {
-        if (this.phoneInput.value !== value) {
-            this.phoneInput.value = value;
-        }
-    }
+set phone(value: string) {
+    this.phoneInput.value = value;
+}
 }

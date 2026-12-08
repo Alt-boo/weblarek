@@ -18,19 +18,19 @@ export class Basket {
     /** Добавить товар в корзину */
     addItem(item: IProduct): void {
         this.items.push(item);
-        this.events.emit('basket:changed', { items: this.items });
+        this.events.emit('basket:changed');
     }
 
     /** Удалить товар из корзины */
     removeItem(item: IProduct): void {
         this.items = this.items.filter(product => product.id !== item.id);
-        this.events.emit('basket:changed', { items: this.items });
+        this.events.emit('basket:changed');
     }
 
     /** Очистить корзину */
     clear(): void {
         this.items = [];
-        this.events.emit('basket:changed', { items: this.items });
+        this.events.emit('basket:changed');
     }
 
     /** Получить суммарную стоимость товаров в корзине */

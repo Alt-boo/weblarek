@@ -1,6 +1,7 @@
 import { Component } from '../base/Component';
 import { IEvents } from '../base/Events';
 import { ensureElement } from '../../utils/utils';
+import { currency } from '../../utils/constants';
 
 interface IBasketViewData {
     items: HTMLElement[];
@@ -31,8 +32,8 @@ export class BasketView extends Component<IBasketViewData> {
     }
 
     set total(value: number) {
-        this.priceElement.textContent = `${value} синапсов`;
-    }
+    this.priceElement.textContent = `${value} ${currency}`;
+}
 
     set orderDisabled(value: boolean) {
         this.orderButton.disabled = value;

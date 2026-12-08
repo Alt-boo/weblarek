@@ -16,7 +16,7 @@ export class Products {
     setItems(items: IProduct[]): void {
         this.items = items;
         // Любое изменение данных сообщает об этом событием
-        this.events.emit('catalog:changed', { items: this.items });
+        this.events.emit('catalog:changed');
     }
 
     /** Получить массив товаров */
@@ -32,7 +32,7 @@ export class Products {
     /** Сохранить товар для подробного отображения */
     setPreview(item: IProduct): void {
         this.preview = item;
-        this.events.emit('preview:changed', { item: this.preview });
+        this.events.emit('preview:changed');
     }
 
     /** Получить товар для подробного отображения */

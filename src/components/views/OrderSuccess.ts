@@ -1,6 +1,7 @@
 import { Component } from '../base/Component';
 import { IEvents } from '../base/Events';
 import { ensureElement } from '../../utils/utils';
+import { currency } from '../../utils/constants';
 
 interface IOrderSuccessData {
     total: number;
@@ -23,6 +24,6 @@ export class OrderSuccess extends Component<IOrderSuccessData> {
     }
 
     set total(value: number) {
-        this.descriptionElement.textContent = `Списано ${value} синапсов`;
-    }
+    this.descriptionElement.textContent = `Списано ${value} ${currency}`;
+}
 }
