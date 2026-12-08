@@ -197,8 +197,8 @@ type BuyerErrors = Partial<Record<keyof IBuyer, string>>;
 **Поля:**
 
 - `private events: IEvents` — брокер событий, переданный в конструктор.
-- `private items: IProduct[]` — (текст без изменений).
-- `private preview: IProduct | null` — (текст без изменений).
+- `private items: IProduct[]` — массив всех товаров каталога, полученных с сервера. По умолчанию пустой; заполняется методом `setItems`. Источник данных для отрисовки каталога и для поиска товара по `id` в методе `getItem`.
+- `private preview: IProduct | null` — товар, выбранный для подробного отображения в модальном окне. По умолчанию `null`, пока ни один товар не выбран; устанавливается методом `setPreview`, читается методом `getPreview`.
 
 **Методы:**
 

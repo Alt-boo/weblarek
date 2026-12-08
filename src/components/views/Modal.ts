@@ -1,45 +1,51 @@
-import { Component } from '../base/Component';
-import { ensureElement } from '../../utils/utils';
+import { Component } from "../base/Component";
+import { ensureElement } from "../../utils/utils";
 
 interface IModalData {
-    content: HTMLElement;
+  content: HTMLElement;
 }
 
 /** Модальное окно. Наследников не имеет, содержимое передаётся готовым элементом. */
 export class Modal extends Component<IModalData> {
-    protected closeButton: HTMLButtonElement;
-    protected contentElement: HTMLElement;
+  protected closeButton: HTMLButtonElement;
+  protected contentElement: HTMLElement;
 
-    constructor(container: HTMLElement) {
-        super(container);
+  constructor(container: HTMLElement) {
+    super(container);
 
-        // Ищем элементы один раз в конструкторе
-        this.closeButton = ensureElement<HTMLButtonElement>('.modal__close', container);
-        this.contentElement = ensureElement<HTMLElement>('.modal__content', container);
+    // Ищем элементы один раз в конструкторе
+    this.closeButton = ensureElement<HTMLButtonElement>(
+      ".modal__close",
+      container,
+    );
+    this.contentElement = ensureElement<HTMLElement>(
+      ".modal__content",
+      container,
+    );
 
-        // Клик по крестику
-        this.closeButton.addEventListener('click', () => this.close());
+    // Клик по крестику
+    this.closeButton.addEventListener("click", () => this.close());
 
-        // Клик по подложке (вне окна)
-        container.addEventListener('click', (event: MouseEvent) => {
-            if (event.target === container) {
-                this.close();
-            }
-        });
-    }
+    // Клик по подложке (вне окна)
+    container.addEventListener("click", (event: MouseEvent) => {
+      if (event.target === container) {
+        this.close();
+      }
+    });
+  }
 
-    /** Заменить содержимое окна */
-    set content(value: HTMLElement) {
-        this.contentElement.replaceChildren(value);
-    }
+  /** Заменить содержимое окна */
+  set content(value: HTMLElement) {
+    this.contentElement.replaceChildren(value);
+  }
 
-    /** Показать окно */
-    open(): void {
-        this.container.classList.add('modal_active');
-    }
+  /** Показать окно */
+  open(): void {
+    this.container.classList.add("modal_active");
+  }
 
-    /** Скрыть окно */
-    close(): void {
-        this.container.classList.remove('modal_active');
-    }
+  /** Скрыть окно */
+  close(): void {
+    this.container.classList.remove("modal_active");
+  }
 }

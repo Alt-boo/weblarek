@@ -2,7 +2,7 @@ import "./scss/styles.scss";
 
 import { API_URL, CDN_URL } from "./utils/constants";
 import { cloneTemplate, ensureElement } from "./utils/utils";
-import { IBuyer, TPayment } from './types';
+import { IBuyer, TPayment } from "./types";
 
 import { Api } from "./components/base/Api";
 import { EventEmitter } from "./components/base/Events";
@@ -35,15 +35,15 @@ interface IProductEvent {
 
 // Изменение конкретного поля покупателя: тип значения зависит от поля
 type BuyerFieldChange<K extends keyof IBuyer> = {
-    [F in K]: { field: F; value: IBuyer[F] };
+  [F in K]: { field: F; value: IBuyer[F] };
 }[K];
 
-type OrderFieldChange = BuyerFieldChange<'payment' | 'address'>;
-type ContactsFieldChange = BuyerFieldChange<'email' | 'phone'>;
+type OrderFieldChange = BuyerFieldChange<"payment" | "address">;
+type ContactsFieldChange = BuyerFieldChange<"email" | "phone">;
 
 // Проверка значения способа оплаты, пришедшего из события
 function isPayment(value: unknown): value is TPayment {
-    return value === 'card' || value === 'cash';
+  return value === "card" || value === "cash";
 }
 
 /* ---------- Создание экземпляров ---------- */
@@ -79,11 +79,14 @@ const success = new OrderSuccess(
   cloneTemplate<HTMLElement>("#success"),
   events,
 );
-const cardPreview = new CardPreview(cloneTemplate<HTMLElement>('#card-preview'), {
+const cardPreview = new CardPreview(
+  cloneTemplate<HTMLElement>("#card-preview"),
+  {
     // Обработчик действия представления: сообщает о нажатии кнопки в превью;
     // добавление или удаление товара выполняет обработчик product:toggle
-    onClick: () => events.emit('product:toggle')
-});
+    onClick: () => events.emit("product:toggle"),
+  },
+);
 
 /* ---------- Подготовка данных для представлений ---------- */
 
@@ -122,24 +125,24 @@ function getContactsFormState(): IContactsFormData & IFormState {
 
 // Обновляет разметку корзины по данным моделей
 function renderBasket(): void {
-    const cards = basketModel.getItems().map((item, index) => {
-        const card = new CardBasket(cloneTemplate<HTMLElement>('#card-basket'), {
-            // Обработчик действия представления: при клике на кнопку удаления
-            // сообщает через брокер, какую строку корзины (id) нужно удалить
-            onClick: () => events.emit('basket:remove', { id: item.id })
-        });
-        return card.render({
-            index: index + 1,
-            title: item.title,
-            price: item.price
-        });
+  const cards = basketModel.getItems().map((item, index) => {
+    const card = new CardBasket(cloneTemplate<HTMLElement>("#card-basket"), {
+      // Обработчик действия представления: при клике на кнопку удаления
+      // сообщает через брокер, какую строку корзины (id) нужно удалить
+      onClick: () => events.emit("basket:remove", { id: item.id }),
     });
+    return card.render({
+      index: index + 1,
+      title: item.title,
+      price: item.price,
+    });
+  });
 
-    basketView.render({
-        items: cards,
-        total: basketModel.getTotalPrice(),
-        orderDisabled: basketModel.getCount() === 0
-    });
+  basketView.render({
+    items: cards,
+    total: basketModel.getTotalPrice(),
+    orderDisabled: basketModel.getCount() === 0,
+  });
 }
 
 /* ---------- Обработчики событий моделей ---------- */
@@ -163,28 +166,30 @@ events.on("catalog:changed", () => {
 });
 
 // Изменился товар для просмотра: показываем карточку в модальном окне
-events.on('preview:changed', () => {
-    const item = productsModel.getPreview();
-    if (!item) return;
+events.on("preview:changed", () => {
+  const item = productsModel.getPreview();
+  if (!item) return;
 
-    // Текст и доступность кнопки зависят от цены и наличия товара в корзине
-    let buttonText = basketModel.hasItem(item.id) ? 'Удалить из корзины' : 'Купить';
-    if (item.price === null) {
-        buttonText = 'Недоступно';
-    }
+  // Текст и доступность кнопки зависят от цены и наличия товара в корзине
+  let buttonText = basketModel.hasItem(item.id)
+    ? "Удалить из корзины"
+    : "Купить";
+  if (item.price === null) {
+    buttonText = "Недоступно";
+  }
 
-    modal.render({
-        content: cardPreview.render({
-            title: item.title,
-            price: item.price,
-            category: item.category,
-            image: item.image,
-            text: item.description,
-            buttonText,
-            buttonDisabled: item.price === null
-        })
-    });
-    modal.open();
+  modal.render({
+    content: cardPreview.render({
+      title: item.title,
+      price: item.price,
+      category: item.category,
+      image: item.image,
+      text: item.description,
+      buttonText,
+      buttonDisabled: item.price === null,
+    }),
+  });
+  modal.open();
 });
 
 // Изменилась корзина: обновляем счётчик и содержимое корзины
@@ -209,21 +214,17 @@ events.on<IProductEvent>("card:select", ({ id }) => {
   }
 });
 
-// «Купить» в карточке товара
-events.on<IProductEvent>("product:add", ({ id }) => {
-  const item = productsModel.getItem(id);
-  if (item && !basketModel.hasItem(id)) {
+// Переключение товара из превью: «Купить» / «Удалить из корзины»
+events.on("product:toggle", () => {
+  const item = productsModel.getPreview();
+  if (!item) return;
+
+  if (basketModel.hasItem(item.id)) {
+    basketModel.removeItem(item);
+  } else {
     basketModel.addItem(item);
   }
-  modal.close();
-});
 
-// «Удалить из корзины» в карточке товара
-events.on<IProductEvent>("product:remove", ({ id }) => {
-  const item = productsModel.getItem(id);
-  if (item) {
-    basketModel.removeItem(item);
-  }
   modal.close();
 });
 
@@ -236,39 +237,39 @@ events.on<IProductEvent>("basket:remove", ({ id }) => {
 });
 
 // Открытие корзины: показываем уже подготовленную разметку
-events.on('basket:open', () => {
-    modal.render({ content: basketView.render() });
-    modal.open();
+events.on("basket:open", () => {
+  modal.render({ content: basketView.render() });
+  modal.open();
 });
 
 // «Оформить»: показываем первую форму
-events.on('basket:order', () => {
-    modal.render({ content: orderForm.render() });
+events.on("basket:order", () => {
+  modal.render({ content: orderForm.render() });
 });
 
 // Изменение полей форм: пишем в модель покупателя
-events.on<OrderFieldChange>('order:change', (change) => {
-    if (change.field === 'payment') {
-        // Способ оплаты принимаем только из допустимых значений
-        if (isPayment(change.value)) {
-            buyerModel.setData({ payment: change.value });
-        }
-        return;
+events.on<OrderFieldChange>("order:change", (change) => {
+  if (change.field === "payment") {
+    // Способ оплаты принимаем только из допустимых значений
+    if (isPayment(change.value)) {
+      buyerModel.setData({ payment: change.value });
     }
-    buyerModel.setData({ address: change.value });
+    return;
+  }
+  buyerModel.setData({ address: change.value });
 });
 
-events.on<ContactsFieldChange>('contacts:change', (change) => {
-    if (change.field === 'email') {
-        buyerModel.setData({ email: change.value });
-    } else {
-        buyerModel.setData({ phone: change.value });
-    }
+events.on<ContactsFieldChange>("contacts:change", (change) => {
+  if (change.field === "email") {
+    buyerModel.setData({ email: change.value });
+  } else {
+    buyerModel.setData({ phone: change.value });
+  }
 });
 
 // «Далее»: показываем вторую форму
-events.on('order:submit', () => {
-    modal.render({ content: contactsForm.render() });
+events.on("order:submit", () => {
+  modal.render({ content: contactsForm.render() });
 });
 
 // «Оплатить»: отправляем заказ на сервер
@@ -291,7 +292,7 @@ events.on("contacts:submit", () => {
 });
 
 // Закрытие окна по кнопке в сообщении об успехе
-events.on('success:close', () => modal.close());
+events.on("success:close", () => modal.close());
 
 /* ---------- Стартовое состояние ---------- */
 
@@ -302,9 +303,14 @@ buyerModel.clear();
 
 /* ---------- Загрузка каталога с сервера ---------- */
 
-appApi.getProducts().then((data) => {
-  // Полный адрес изображения готовим один раз при получении каталога
-  productsModel.setItems(
-    data.items.map((item) => ({ ...item, image: `${CDN_URL}${item.image}` })),
-  );
-});
+appApi
+  .getProducts()
+  .then((data) => {
+    // Полный адрес изображения готовим один раз при получении каталога
+    productsModel.setItems(
+      data.items.map((item) => ({ ...item, image: `${CDN_URL}${item.image}` })),
+    );
+  })
+  .catch((error) => {
+    console.error("Ошибка загрузки каталога:", error);
+  });
